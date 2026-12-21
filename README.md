@@ -33,7 +33,7 @@ Mod is fully client-side so you can use it in multiplayer.
 
 ![Airfield in White Hot at 200× zoom](images/airfield-200x.jpg)
 
-**FGA-57 Anvil — contact tracking at 6.79 km.** A locked aircraft at 122.1× zoom, with its range and speed displayed on the HUD.
+**FGA-57 Anvil — contact tracking at 6.79 km.** A locked SPAAG at 122.1× zoom, with its range and speed displayed on the HUD.
 
 ![FGA-57 Anvil tracked at 6.79 km](images/anvil-tracking.jpg)
 
