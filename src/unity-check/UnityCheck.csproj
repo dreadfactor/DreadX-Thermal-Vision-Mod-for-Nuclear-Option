@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <FindDependenciesOfExternallyResolvedReferences>false</FindDependenciesOfExternallyResolvedReferences><LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Managed>Player/NuclearOption_Data/Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="UnityCheck.cs" />
+    <Reference Include="Player/BepInEx/core/BepInEx.dll;Player/BepInEx/core/0Harmony.dll;$(Managed)/UnityEngine.CoreModule.dll;$(Managed)/UnityEngine.UIModule.dll;$(Managed)/UnityEngine.ParticleSystemModule.dll;$(Managed)/Unity.RenderPipelines.Universal.Runtime.dll;$(Managed)/Unity.RenderPipelines.Core.Runtime.dll;$(Managed)/UnityEngine.dll;$(Managed)/Assembly-CSharp.dll;$(Managed)/UniTask.dll;$(Managed)/Mirage.dll;$(Managed)/UnityEngine.PhysicsModule.dll;$(Managed)/UnityEngine.ImageConversionModule.dll" Private="false" ExternallyResolved="true" />
+  </ItemGroup>
+</Project>
