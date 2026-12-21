@@ -25,6 +25,8 @@ Settings: `BepInEx/config/ThermalCamera.ini`.
 
 The bombsight uses the game's impact prediction. Guided bombs may deviate from the displayed ballistic reference.
 
+Mod is fully client-side so you can use it in multiplayer.
+
 ## Screenshots
 
 **Airfield overview — 200× zoom.** Ground-stabilized White Hot view with contact boxes over the airfield.
