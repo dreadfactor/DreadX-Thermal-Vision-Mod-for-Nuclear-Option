@@ -463,10 +463,10 @@ public sealed class UnityCheck : BaseUnityPlugin
         toggleDetail.Invoke(Thermal, null);
         var settings = AccessTools.Field(pluginType, "settings").GetValue(Thermal);
         var lod = (BepInEx.Configuration.ConfigEntry<float>)AccessTools.Field(settings.GetType(), "Lod").GetValue(settings);
-        assert(Mathf.Approximately(camera.layerCullDistances[30], 3000f * lod.Value) &&
-            Mathf.Approximately(source.layerCullDistances[30], 1500f), "DETAIL preserves the extended camera limits");
-        assert(camera.layerCullDistances[PhysicsLayers.Ships] == 42000f && camera.useOcclusionCulling,
-            "DETAIL keeps the 42 km ship limit and enables stock occlusion culling");
+        assert(camera.layerCullDistances[30] == 0f && camera.farClipPlane == 280000f &&
+            Mathf.Approximately(source.layerCullDistances[30], 1500f), "DETAIL draws 280 km without changing the source camera");
+        assert(camera.layerCullDistances[PhysicsLayers.Ships] == 0f && camera.useOcclusionCulling,
+            "DETAIL uses the camera range for ships and enables stock occlusion culling");
         var tree = UnityEngine.Object.FindFirstObjectByType<NuclearOption.Effects.TreeRenderer>();
         if (tree)
         {
@@ -490,10 +490,10 @@ public sealed class UnityCheck : BaseUnityPlugin
         endCamera.Invoke(Thermal, cameraArgs);
         assert(RenderSettings.fog, "DETAIL restores scene fog after rendering");
         toggleDetail.Invoke(Thermal, null);
-        assert(camera.farClipPlane >= 200000f && camera.layerCullDistances[30] == 0f &&
+        assert(camera.farClipPlane == 280000f && camera.layerCullDistances[30] == 0f &&
             camera.layerCullDistances[PhysicsLayers.Ships] == 0f &&
             (string)AccessTools.Property(pluginType, "ModeLabel").GetValue(Thermal) == "LONG",
-            "LONG draws at least 200 km without per-layer camera limits");
+            "LONG draws 280 km without per-layer camera limits");
         beginCamera.Invoke(Thermal, cameraArgs);
         assert(!RenderSettings.fog, "LONG disables fog for the thermal camera");
         endCamera.Invoke(Thermal, cameraArgs);
@@ -501,7 +501,7 @@ public sealed class UnityCheck : BaseUnityPlugin
         RenderSettings.fog = originalFog;
         toggleDetail.Invoke(Thermal, null);
         assert((string)AccessTools.Property(pluginType, "ModeLabel").GetValue(Thermal) == "DETAIL" &&
-            camera.layerCullDistances[PhysicsLayers.Ships] == 42000f, "F8 cycles from LONG directly to DETAIL");
+            camera.layerCullDistances[PhysicsLayers.Ships] == 0f, "F8 cycles from LONG directly to DETAIL");
         var fullscreenFlag = AccessTools.Field(pluginType, "fullscreen");
         fullscreenFlag.SetValue(Thermal, true);
         var renderer = UnityEngine.Object.FindFirstObjectByType<NuclearOption.Effects.DetailRenderer>();

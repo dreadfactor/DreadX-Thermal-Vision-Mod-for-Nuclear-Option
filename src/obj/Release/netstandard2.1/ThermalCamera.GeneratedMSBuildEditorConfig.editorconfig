@@ -1,0 +1,8 @@
+is_global = true
+build_property.RootNamespace = ThermalCamera
+build_property.ProjectDir = D:\Важные Файлы\TVG\TVGSource\src\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.CsWinRTUseWindowsUIXamlProjections = false
+build_property.EffectiveAnalysisLevelStyle = 
+build_property.EnableCodeStyleSeverity = 

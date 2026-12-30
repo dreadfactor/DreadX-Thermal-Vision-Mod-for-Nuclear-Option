@@ -27,8 +27,6 @@ public sealed class Plugin : BaseUnityPlugin
         AccessTools.FieldRefAccess<DetailRenderer, Camera>("camera");
     private enum RenderMode { Detail, Long }
 
-    private const float MinimumLongRange = 200000f;
-    private readonly System.Collections.Generic.List<Terrain> mapTerrains = new();
     private RenderMode renderMode = RenderMode.Long;
     private bool restoreFog;
     private CameraSettings settings;
@@ -87,7 +85,9 @@ public sealed class Plugin : BaseUnityPlugin
         harmony.Patch(AccessTools.Method(typeof(UnitRegistry), "UnregisterUnit"),
             prefix: new HarmonyMethod(typeof(Plugin), nameof(Unregistered)));
         foreach (var type in new[] { typeof(ExplosionAudio), typeof(MushroomCloud) })
-            harmony.Patch(AccessTools.Method(type, "Start"), prefix: new HarmonyMethod(typeof(Plugin), nameof(TrackEffects)));
+            harmony.Patch(AccessTools.Method(type, "Start"), postfix: new HarmonyMethod(typeof(Plugin), nameof(TrackEffects)));
+        harmony.Patch(AccessTools.Method(typeof(Shockwave), "Start"),
+            postfix: new HarmonyMethod(typeof(Plugin), nameof(TrackWave)));
         var viewInput = new HarmonyMethod(typeof(Plugin), nameof(IsolateViewAxes));
         foreach (var cameraState in new[] { typeof(CameraCockpitState), typeof(CameraChaseState),
             typeof(CameraFreeState), typeof(CameraControlledState), typeof(CameraTVState), typeof(CameraSelectionState) })
@@ -276,8 +276,8 @@ public sealed class Plugin : BaseUnityPlugin
         sensor.CopyFrom(main);
         sensor.enabled = false;
         sensor.tag = "Untagged";
-        sensor.clearFlags = CameraClearFlags.Skybox;
-        sensor.backgroundColor = new Color(0.55f, 0.55f, 0.55f);
+        sensor.clearFlags = CameraClearFlags.SolidColor;
+        sensor.backgroundColor = Color.black;
         var ignored = PhysicsLayers.CockpitMask | PhysicsLayers.HUDMask | PhysicsLayers.UIMask | PhysicsLayers.PreviewRenderMask;
         sensor.cullingMask = (main.cullingMask | PhysicsLayers.EffectsMask) & ~ignored;
         sensor.nearClipPlane = aircraft ? 0.25f : Mathf.Max(0.2f, main.nearClipPlane);
@@ -659,6 +659,7 @@ public sealed class Plugin : BaseUnityPlugin
     private void RestoreLod()
     {
         airframe.Restore();
+        pass?.Objects.RestoreSky();
         if (restoreFog)
         {
             RenderSettings.fog = true;
@@ -705,46 +706,8 @@ public sealed class Plugin : BaseUnityPlugin
     private void ApplyDetailDistances()
     {
         sensor.useOcclusionCulling = renderMode == RenderMode.Detail;
-        sensor.farClipPlane = renderMode == RenderMode.Long
-            ? MapDrawDistance()
-            : Mathf.Max(source.farClipPlane, settings.Range.Value);
-        if (renderMode == RenderMode.Long)
-        {
-            sensor.layerCullDistances = new float[32];
-            return;
-        }
-
-        var distances = source.layerCullDistances;
-        var multiplier = settings.Lod.Value * 2f;
-        for (var i = 0; i < distances.Length; i++)
-            if (distances[i] > 0f)
-                distances[i] = Mathf.Min(sensor.farClipPlane, distances[i] * multiplier);
-        ApplyObjectDistance(distances, PhysicsLayers.CockpitAndExternal);
-        ApplyObjectDistance(distances, PhysicsLayers.Ships);
-        sensor.layerCullDistances = distances;
-    }
-
-    private float MapDrawDistance()
-    {
-        Terrain.GetActiveTerrains(mapTerrains);
-        var position = sensor.transform.position;
-        var distance = MinimumLongRange;
-        foreach (var terrain in mapTerrains)
-        {
-            if (!terrain || !terrain.terrainData)
-                continue;
-            var bounds = terrain.terrainData.bounds;
-            var offset = bounds.center + terrain.transform.position - position;
-            var farthestCorner = new Vector3(Mathf.Abs(offset.x), Mathf.Abs(offset.y), Mathf.Abs(offset.z)) + bounds.extents;
-            distance = Mathf.Max(distance, farthestCorner.magnitude + 100f);
-        }
-        return distance;
-    }
-
-    private void ApplyObjectDistance(float[] distances, int layer)
-    {
-        if (distances[layer] == 0f)
-            distances[layer] = Mathf.Min(sensor.farClipPlane, 42000f);
+        sensor.farClipPlane = settings.Range.Value;
+        sensor.layerCullDistances = new float[32];
     }
 
     private static void UseSensorDetailCamera(DetailRenderer __instance, out Camera __state)
@@ -787,6 +750,8 @@ public sealed class Plugin : BaseUnityPlugin
             ? 0f : player.GetAxis(action);
 
     private static void ReadFuseResult(Rigidbody rb, bool armed) => instance?.bombSight.ReportDetonation(rb, armed);
+
+    private static void TrackWave(GameObject ___vaporCloud) => instance?.pass?.Objects.Wave(___vaporCloud);
 
     private static void TrackEffects(MonoBehaviour __instance) => instance?.pass?.Objects.Explosion(__instance.transform);
     private static void Registered(Unit __0) => instance?.pass?.Objects.Register(__0);

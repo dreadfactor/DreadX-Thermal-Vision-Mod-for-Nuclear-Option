@@ -18,6 +18,8 @@ internal sealed class ThermalObjects
     private readonly HashSet<Unit> units = new();
     private readonly HashSet<Unit> pending = new();
     internal readonly List<(Unit Unit, Rect Area, float Scale)> Contacts = new();
+    private readonly List<Renderer> sky = new();
+    private readonly List<Renderer> hidden = new();
     private LevelInfo level;
     private bool active;
 
@@ -56,10 +58,19 @@ internal sealed class ThermalObjects
         if (current && current != level)
         {
             level = current;
+            sky.Clear();
+            if (level.moonObject) sky.AddRange(level.moonObject.GetComponentsInChildren<Renderer>(true));
+            if (level.sunObject) sky.AddRange(level.sunObject.GetComponentsInChildren<Renderer>(true));
             if (level.ocean) Mark(level.ocean.transform, Water);
             Mark(Plane(level), Water);
         }
 
+        foreach (var r in sky)
+        {
+            if (!r || r.forceRenderingOff) continue;
+            hidden.Add(r);
+            r.forceRenderingOff = true;
+        }
         foreach (var unit in pending)
         {
             if (!unit) continue;
@@ -82,11 +93,33 @@ internal sealed class ThermalObjects
         }
     }
 
+    internal void RestoreSky()
+    {
+        foreach (var r in hidden) if (r) r.forceRenderingOff = false;
+        hidden.Clear();
+    }
+
+    internal void Wave(GameObject cloud)
+    {
+        if (!active || !cloud) return;
+        cloud.GetComponentsInChildren(true, scratch);
+        foreach (var r in scratch)
+            if ((r.renderingLayerMask & Heat) == 0) Tag(r, Heat);
+        scratch.Clear();
+    }
+
     internal void Explosion(Transform root)
     {
         if (!active) return;
         root.GetComponentsInChildren(true, scratch);
-        foreach (var r in scratch) MarkHeat(r);
+        foreach (var r in scratch)
+        {
+            if (r is ParticleSystemRenderer or TrailRenderer or LineRenderer)
+            {
+                if ((r.renderingLayerMask & Heat) == 0) Tag(r, Heat);
+            }
+            else MarkHeat(r);
+        }
         scratch.Clear();
     }
 
@@ -94,9 +127,11 @@ internal sealed class ThermalObjects
     {
         if ((r.renderingLayerMask & Heat) != 0 || !r.sharedMaterial) return;
         var name = (r.name + " " + r.sharedMaterial.name).ToLowerInvariant();
-        if (name.Contains("dust") || name.Contains("shockwave") || name.Contains("contrail")) return;
-        if (name.Contains("fire") || name.Contains("flame") || name.Contains("smoke") ||
+        if (name.Contains("dust") || name.Contains("contrail")) return;
+        if (name.Contains("shockwave") || name.Contains("shock wave") || name.Contains("flash") ||
+            name.Contains("fire") || name.Contains("flame") || name.Contains("smoke") ||
             name.Contains("ember") || name.Contains("explosion") || name.Contains("mushroom") ||
+            name.Contains("blast") || name.Contains("debris") || name.Contains("shrapnel") ||
             name.Contains("spark") || name.Contains("burn")) Tag(r, Heat);
     }
 
@@ -180,6 +215,8 @@ internal sealed class ThermalObjects
 
     internal void Clear()
     {
+        RestoreSky();
+        sky.Clear();
         active = false;
         foreach (var (renderer, bits) in added)
             if (renderer) renderer.renderingLayerMask &= ~bits;

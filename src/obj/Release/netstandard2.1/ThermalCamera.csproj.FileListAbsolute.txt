@@ -1,0 +1,11 @@
+D:\Важные Файлы\TVG\TVGSource\Release\Unity6\NuclearOption.ThermalCamera.deps.json
+D:\Важные Файлы\TVG\TVGSource\Release\Unity6\NuclearOption.ThermalCamera.dll
+D:\Важные Файлы\TVG\TVGSource\Release\Unity6\NuclearOption.ThermalCamera.pdb
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.csproj.AssemblyReference.cache
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.GeneratedMSBuildEditorConfig.editorconfig
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.AssemblyInfoInputs.cache
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.AssemblyInfo.cs
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.csproj.CoreCompileInputs.cache
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\ThermalCamera.sourcelink.json
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\NuclearOption.ThermalCamera.dll
+D:\Важные Файлы\TVG\TVGSource\src\obj\Release\netstandard2.1\NuclearOption.ThermalCamera.pdb

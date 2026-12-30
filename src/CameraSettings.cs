@@ -44,8 +44,8 @@ internal sealed class CameraSettings
         Sensitivity = file.Bind("Controls", "MouseSensitivity",
             migrate ? previous.Bind("Controls", "MouseSensitivity", 0.65f).Value : 0.65f,
             new ConfigDescription("Fullscreen mouse sensitivity at 1x.", new AcceptableValueRange<float>(0.05f, 3f)));
-        Range = file.Bind("Rendering", "RangeMetres", migrate ? previous.Bind("Rendering", "RangeMetres", 100000f).Value : 100000f,
-            new ConfigDescription("Minimum camera draw distance in metres.", new AcceptableValueRange<float>(20000f, 180000f)));
+        Range = file.Bind("Rendering", "RangeMetres", 280000f,
+            new ConfigDescription("Camera draw distance in metres.", new AcceptableValueRange<float>(20000f, 280000f)));
         Lod = file.Bind("Rendering", "LodMultiplier", migrate ? previous.Bind("Rendering", "LodMultiplier", 2f).Value : 2f,
             new ConfigDescription("Detail multiplier while rendering the thermal feed.", new AcceptableValueRange<float>(1f, 4f)));
         Resolution = file.Bind("Rendering", "Resolution", 1024,
